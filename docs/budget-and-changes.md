@@ -1,6 +1,7 @@
 # Orçamento Detalhado, Viabilidade Financeira e Análise de Mudanças (`budget-and-changes.md`)
 
 > **Versão:** 1.1.0 · **Data:** 25/11/2026 · **Responsável:** FDE + Platform / LLMOps Engineer + AI Engineer
+> **Equipe:** Matheus Pereira, André, Flávio e Wdson
 > **Rastreabilidade:** [tasks.md](./tasks.md), [harness-spec.md](./harness-spec.md), Planilha editável com fórmulas: [budget.csv](./budget.csv)
 
 ---
