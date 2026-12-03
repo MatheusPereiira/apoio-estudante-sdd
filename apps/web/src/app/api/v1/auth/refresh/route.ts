@@ -10,6 +10,6 @@ export async function POST(req: NextRequest) {
       ip: getClientIp(req),
     });
     const res = new NextResponse(null, { status: 204 });
-    return attachAuthCookies(res, session);
+    return attachAuthCookies(res, session, req);
   });
 }

@@ -24,6 +24,7 @@ Toda a engenharia deste repositório é orientada pelas especificações version
 - [**`docs/ui-ux-spec.md`**](./docs/ui-ux-spec.md) — **Especificação de UI/UX e Acessibilidade:** Fluxo de navegação, regra das 3 interações, tokens visuais dos 12 estados de situação da disciplina (WCAG 2.1 AA) e wireframes ASCII mobile-first.
 
 ### Arquitetura, Dados e Contratos de API
+- [**`docs/documentacao-tecnica.md`**](./docs/documentacao-tecnica.md) — **Documentação Técnica Consolidada:** Visão completa do monorepo, motor decimal `@app/domain`, camada REST/segurança (cookies HTTP/HTTPS, CSRF, Argon2id, Zero IDOR), persistência, UI/WCAG, execução local otimizada e matriz de gates.
 - [**`docs/architecture.md`**](./docs/architecture.md) — **Arquitetura e Stack (`plan.md`):** Justificativa da stack (Next.js 15 + TypeScript + `@app/domain` Decimal.js + Prisma + PostgreSQL 16 + Upstash Redis), Visão A (Aplicação Entregue) e Visão B (Engenharia com IA).
 - **Architecture Decision Records (`docs/adr/`):**
   - [**`docs/adr/adr-001-harness.md`**](./docs/adr/adr-001-harness.md) — Adoção e extensão do LangChain Deep Agents (LangGraph).

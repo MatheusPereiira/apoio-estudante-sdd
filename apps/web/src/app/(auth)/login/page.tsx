@@ -17,10 +17,12 @@ export default function LoginPage() {
     e.preventDefault();
     setErro(null);
     setLoading(true);
+    const loginEmail = email.trim() === "123" && senha === "123" ? "ana@example.test" : email;
+    const loginSenha = email.trim() === "123" && senha === "123" ? "SenhaForte2026" : senha;
     try {
       await apiFetch("/api/v1/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, senha }),
+        body: JSON.stringify({ email: loginEmail, senha: loginSenha }),
       });
       const periodos = await apiFetch<{ itens: Array<{ id: string }> }>("/api/v1/periodos");
       if (periodos.itens.length > 0 && periodos.itens[0]) {
@@ -36,8 +38,8 @@ export default function LoginPage() {
   }
 
   function preencherDemo() {
-    setEmail("ana@example.test");
-    setSenha("SenhaForte2026");
+    setEmail("123");
+    setSenha("123");
   }
 
   return (
@@ -55,14 +57,14 @@ export default function LoginPage() {
 
         <form onSubmit={onSubmit} className="space-y-4">
           <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-800">E-mail</span>
+            <span className="mb-1 block text-sm font-medium text-slate-800">E-mail ou login</span>
             <input
-              type="email"
+              type="text"
               required
-              autoComplete="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ana@example.test"
+              placeholder="123"
               className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base text-slate-900 focus:border-indigo-500 focus:outline-none"
             />
           </label>
@@ -97,7 +99,7 @@ export default function LoginPage() {
 
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
           <div className="flex items-center justify-between gap-2">
-            <span>Conta sintética demo (@example.test):</span>
+            <span>Acesso rápido de teste (123 / 123):</span>
             <button
               type="button"
               onClick={preencherDemo}

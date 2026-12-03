@@ -12,31 +12,42 @@ import {
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
+export function isSecureRequest(req?: NextRequest): boolean {
+  if (!req) return IS_PROD;
+  const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (forwardedProto) {
+    return forwardedProto === "https";
+  }
+  return req.nextUrl.protocol === "https:";
+}
+
 export function newTraceId(): string {
   return randomUUID().replaceAll("-", "").toUpperCase();
 }
 
 export function attachAuthCookies(
   res: NextResponse,
-  tokens: { accessToken: string; refreshToken: string; csrfToken: string }
+  tokens: { accessToken: string; refreshToken: string; csrfToken: string },
+  req?: NextRequest
 ): NextResponse {
+  const secure = isSecureRequest(req);
   res.cookies.set("access_token", tokens.accessToken, {
     httpOnly: true,
-    secure: IS_PROD,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: 15 * 60,
   });
   res.cookies.set("refresh_token", tokens.refreshToken, {
     httpOnly: true,
-    secure: IS_PROD,
+    secure,
     sameSite: "lax",
     path: "/api/v1/auth",
     maxAge: 7 * 24 * 60 * 60,
   });
   res.cookies.set("csrf_token", tokens.csrfToken, {
     httpOnly: false,
-    secure: IS_PROD,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: 7 * 24 * 60 * 60,

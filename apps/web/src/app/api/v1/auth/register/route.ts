@@ -13,6 +13,6 @@ export async function POST(req: NextRequest) {
       ip,
     });
     const res = NextResponse.json({ usuario: session.usuario }, { status: 201 });
-    return attachAuthCookies(res, session);
+    return attachAuthCookies(res, session, req);
   });
 }
