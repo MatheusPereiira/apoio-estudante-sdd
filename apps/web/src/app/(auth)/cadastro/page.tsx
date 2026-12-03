@@ -100,8 +100,14 @@ export default function CadastroPage() {
               className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
             />
             <span>
-              Li e aceito os Termos de Uso e Política de Privacidade (versão{" "}
-              <strong>2026-11</strong> — LGPD).
+              Li e aceito os{" "}
+              <Link
+                href="/termos"
+                className="font-semibold text-indigo-700 underline hover:text-indigo-900"
+              >
+                Termos de Uso e Política de Privacidade
+              </Link>{" "}
+              (versão <strong>2026-11</strong> — LGPD).
             </span>
           </label>
 

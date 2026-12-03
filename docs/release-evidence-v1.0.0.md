@@ -1,8 +1,8 @@
 # Evidências de Release `v1.0.0` (`release-evidence-v1.0.0.md`)
 
 > **Projeto:** Plataforma de Apoio ao Estudante Universitário (`apoio-estudante-sdd`)
-> **Versão da Spec:** `spec-v1.1.0` · **Data de Consolidação:** 28/11/2026
-> **Ambiente Validado:** Homologação Local (`http://localhost:3100` — porta `3000` ocupada pelo Grafana no host)
+> **Versão da Spec:** `spec-v1.1.0` · **Data de Consolidação:** 03/12/2026
+> **Ambiente Validado:** Homologação Local (`http://localhost:3000` / `:3100`)
 
 ---
 
@@ -40,10 +40,15 @@
 
 ---
 
-## 4. Artefatos de Homologação
+## 4. Artefatos de Homologação e Fechamento R4
 
 - Configuração E2E: [playwright.config.ts](../apps/web/playwright.config.ts)
 - Spec E2E + Acessibilidade: [critical-flow.spec.ts](../apps/web/tests/e2e/critical-flow.spec.ts)
+- Modal de Prévia de Critérios (`E30` / `RF07`): [EditarCriteriosModal.tsx](../apps/web/src/components/EditarCriteriosModal.tsx)
+- Reordenação de Avaliações (`E23` / `RF06`): [disciplinaId/page.tsx](../apps/web/src/app/(app)/disciplinas/[disciplinaId]/page.tsx)
+- Termos de Uso e Privacidade (`T13` / `/termos`): [termos/page.tsx](../apps/web/src/app/termos/page.tsx)
+- Guia Rápido e FAQ (`T42` / `/ajuda`): [ajuda/page.tsx](../apps/web/src/app/ajuda/page.tsx)
+- Runbook Operacional e do Harness (`T46`): [runbook-operacao.md](./runbook-operacao.md)
 - Orçamento e Mudanças: [budget-and-changes.md](./budget-and-changes.md)
 
 ---

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GraduationCap, LogOut, User } from "lucide-react";
+import { GraduationCap, HelpCircle, LogOut, User } from "lucide-react";
 import { apiFetch } from "@/lib/client";
 
 export function Navbar({
@@ -47,6 +47,14 @@ export function Navbar({
             className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
             Períodos
+          </Link>
+          <Link
+            href="/ajuda"
+            aria-label="Ajuda"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Ajuda</span>
           </Link>
           <Link
             href="/perfil"

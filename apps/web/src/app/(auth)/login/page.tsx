@@ -114,6 +114,16 @@ export default function LoginPage() {
             Criar conta gratuita
           </Link>
         </p>
+
+        <div className="mt-4 flex items-center justify-center gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600">
+          <Link href="/ajuda" className="hover:text-indigo-700 hover:underline">
+            Guia rápido
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/termos" className="hover:text-indigo-700 hover:underline">
+            Termos e privacidade
+          </Link>
+        </div>
       </div>
     </main>
   );

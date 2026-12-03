@@ -4,7 +4,17 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Desempenho } from "@app/domain";
-import { ArrowLeft, History, Plus, Sparkles, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  History,
+  Plus,
+  Settings2,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { EditarCriteriosModal } from "@/components/EditarCriteriosModal";
 import { Navbar } from "@/components/Navbar";
 import { SimuladorPanel } from "@/components/SimuladorPanel";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -69,6 +79,8 @@ export default function DisciplinaDetalhePage() {
   const [novaAvData, setNovaAvData] = useState("");
   const [novaAvSub, setNovaAvSub] = useState(true);
   const [historicoPorAv, setHistoricoPorAv] = useState<Record<string, HistoricoItem[]>>({});
+  const [modalCriteriosAberto, setModalCriteriosAberto] = useState(false);
+  const [reordenando, setReordenando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -195,6 +207,33 @@ export default function DisciplinaDetalhePage() {
     }
   }
 
+  async function moverAvaliacao(index: number, direcao: -1 | 1) {
+    if (!disc || reordenando) return;
+    const novoIndice = index + direcao;
+    if (novoIndice < 0 || novoIndice >= disc.avaliacoes.length) return;
+
+    const novaLista = [...disc.avaliacoes];
+    const [item] = novaLista.splice(index, 1);
+    if (!item) return;
+    novaLista.splice(novoIndice, 0, item);
+
+    setErro(null);
+    setMsg(null);
+    setReordenando(true);
+    try {
+      await apiFetch(`/api/v1/disciplinas/${disc.id}/avaliacoes/ordem`, {
+        method: "PUT",
+        body: JSON.stringify({ ordem: novaLista.map((a) => a.id) }),
+      });
+      setMsg("Ordem das avaliações atualizada.");
+      await carregar();
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : "Erro ao reordenar avaliações.");
+    } finally {
+      setReordenando(false);
+    }
+  }
+
   async function salvarSubstitutiva(e: React.FormEvent) {
     e.preventDefault();
     if (!disc) return;
@@ -274,10 +313,18 @@ export default function DisciplinaDetalhePage() {
                 Método: <strong>{disc.metodoCalculo}</strong> · Mínima:{" "}
                 <strong>{formatNotaPtBr(disc.notaMinimaAprovacao)}</strong> · Arredondamento:{" "}
                 <strong>
-                  {disc.casasDecimais} casa(s) HALF_UP
+                  {disc.casasDecimais} casa(s)
                 </strong>{" "}
                 · Soma dos pesos: <strong>{formatPesoPtBr(disc.desempenho.somaPesos)}</strong>
               </p>
+              <button
+                type="button"
+                onClick={() => setModalCriteriosAberto(true)}
+                className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <Settings2 className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                Editar critérios
+              </button>
             </div>
             <div className="grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-3 text-center">
               <div>
@@ -367,27 +414,51 @@ export default function DisciplinaDetalhePage() {
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="mb-4 text-base font-bold text-slate-900">Avaliações regulares</h2>
               <div className="space-y-3">
-                {disc.avaliacoes.map((av) => (
+                {disc.avaliacoes.map((av, idx) => (
                   <div
                     key={av.id}
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
                   >
-                    <div>
-                      <p className="font-semibold text-slate-900">
-                        {av.nome}{" "}
-                        <span className="text-sm font-normal text-slate-500">
-                          · Peso {formatPesoPtBr(av.peso)}
-                        </span>
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {av.elegivelSubstitutiva ? "Elegível à Substitutiva" : "Não elegível à Sub"}
-                        {av.dataPrevista && ` · Prevista: ${formatDatePtBr(av.dataPrevista)}`}
-                        {disc.desempenho.substitutiva.avaliacaoSubstituidaId === av.id && (
-                          <span className="ml-2 rounded bg-purple-100 px-1.5 py-0.5 font-semibold text-purple-900">
-                            Substituída pela Sub
+                    <div className="flex items-start gap-2.5">
+                      {disc.avaliacoes.length > 1 && (
+                        <div className="flex flex-col gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0 || reordenando}
+                            onClick={() => moverAvaliacao(idx, -1)}
+                            aria-label={`Mover ${av.nome} para cima`}
+                            className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-35"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === disc.avaliacoes.length - 1 || reordenando}
+                            onClick={() => moverAvaliacao(idx, 1)}
+                            aria-label={`Mover ${av.nome} para baixo`}
+                            className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-35"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-semibold text-slate-900">
+                          {av.nome}{" "}
+                          <span className="text-sm font-normal text-slate-500">
+                            · Peso {formatPesoPtBr(av.peso)}
                           </span>
-                        )}
-                      </p>
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {av.elegivelSubstitutiva ? "Elegível à Substitutiva" : "Não elegível à Sub"}
+                          {av.dataPrevista && ` · Prevista: ${formatDatePtBr(av.dataPrevista)}`}
+                          {disc.desempenho.substitutiva.avaliacaoSubstituidaId === av.id && (
+                            <span className="ml-2 rounded bg-purple-100 px-1.5 py-0.5 font-semibold text-purple-900">
+                              Substituída pela Sub
+                            </span>
+                          )}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <input
@@ -541,7 +612,7 @@ export default function DisciplinaDetalhePage() {
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] rounded-xl bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700"
+                    className="min-h-[44px] rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800"
                   >
                     Salvar Exame
                   </button>
@@ -591,6 +662,17 @@ export default function DisciplinaDetalhePage() {
           </section>
         )}
       </main>
+
+      {modalCriteriosAberto && (
+        <EditarCriteriosModal
+          disciplina={disc}
+          onClose={() => setModalCriteriosAberto(false)}
+          onSaved={async () => {
+            setMsg("Critérios da disciplina atualizados com sucesso.");
+            await carregar();
+          }}
+        />
+      )}
     </div>
   );
 }
